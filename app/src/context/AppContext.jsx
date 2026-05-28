@@ -9,13 +9,18 @@ const API_SECRET = import.meta.env.VITE_INTERNAL_API_SECRET;
 
 /** Authenticated fetch — automatically attaches the internal API secret header */
 export const apiFetch = (path, options = {}) => {
+  const headers = {
+    'x-api-key': API_SECRET,
+    ...(options.headers || {}),
+  };
+
+  if (!(options.body instanceof FormData)) {
+    headers['Content-Type'] = 'application/json';
+  }
+
   return fetch(`${API_URL}${path}`, {
     ...options,
-    headers: {
-      'Content-Type': 'application/json',
-      'x-api-key': API_SECRET,
-      ...(options.headers || {}),
-    },
+    headers,
   });
 };
 
